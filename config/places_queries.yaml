@@ -1,0 +1,33 @@
+# Search plan for Google Places discovery. Query text = "<term> in <locality>, Hyderabad".
+# ORDER MATTERS: area by area (priority_localities first); within an area, terms are tried in the order below. Each query is re-run at most once per `rerun_after_days`.
+city: Hyderabad
+rerun_after_days: 30
+# Searched first, in this order (busy interior-trade areas). Remaining localities follow in localities.yaml order.
+priority_localities: [Begum Bazar, Goshamahal, Abids, Nampally, Ameerpet, Kukatpally, Uppal, Dilsukhnagar, Jubilee Hills, Madhapur]
+terms:
+  - plywood shop
+  - laminate dealer
+  - MDF HDHMR supplier
+  - veneer dealer
+  - acrylic sheet dealer
+  - glass supplier
+  - kitchen hardware shop
+  - interior hardware shop
+  - gypsum false ceiling contractor
+  - POP contractor
+  - marble granite supplier
+  - wallpaper shop
+  - curtains furnishing shop
+  - carpenter
+  - electrician
+  - painting contractor
+  # ---- added: wider interior-design coverage (tried after the core terms above) ----
+  - tiles and flooring shop
+  - sanitaryware bathroom fittings shop
+  - lighting shop
+  - UPVC doors windows dealer
+  - wall panels dealer
+  - paint shop
+  - furniture shop
+  - modular kitchen
+  - interior designer

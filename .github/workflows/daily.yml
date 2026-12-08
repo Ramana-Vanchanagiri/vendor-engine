@@ -1,0 +1,61 @@
+# Daily refresh: find new vendors (Google Places, small budgeted batch) -> crawl them politely -> rebuild the static
+# demo site -> publish it to Netlify.
+#
+# It does NOTHING until you turn it on: set the repository variable ENABLE_DAILY=true (Settings > Secrets and
+# variables > Actions > Variables) and add the secrets listed in docs/hosting.md. Run it by hand first from the
+# Actions tab ("Run workflow") to watch one run.
+name: daily-refresh
+
+on:
+  schedule:
+    - cron: "17 21 * * *"      # 21:17 UTC = 02:47 IST, once a day (GitHub may start it a few minutes late)
+  workflow_dispatch: {}
+
+concurrency:
+  group: daily-refresh          # never two runs at once: the crawler's per-site rate limits live inside one process
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    if: ${{ vars.ENABLE_DAILY == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+      USER_AGENT: ${{ secrets.USER_AGENT }}          # must name a real bot page / contact, e.g. "VendorEngineBot/0.1 (+https://yoursite/bot; you@mail.com)"
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - name: Stop early if required secrets are missing
+        run: |
+          for v in DATABASE_URL USER_AGENT; do
+            if [ -z "${!v}" ]; then echo "::error::secret $v is not set (see docs/hosting.md)"; exit 1; fi
+          done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install .
+      - name: Migrate database and seed categories
+        run: |
+          alembic upgrade head
+          vendor-engine seed
+      - name: Discover new vendors (Google Places, capped by the engine's daily and monthly budgets)
+        if: ${{ env.GOOGLE_PLACES_API_KEY != '' }}
+        run: vendor-engine places run
+      - name: Crawl queued and stale vendor sites
+        run: |
+          vendor-engine worker --once
+          vendor-engine crawl --stale-days 30
+      - name: Build the static demo site
+        run: vendor-engine demo-export --out site
+      - name: Publish to Netlify
+        if: ${{ env.NETLIFY_AUTH_TOKEN != '' && env.NETLIFY_SITE_ID != '' }}
+        run: npx --yes netlify-cli@latest deploy --prod --dir=site --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN"
+      - name: Show what the database holds
+        run: vendor-engine places status && vendor-engine summary | tail -5

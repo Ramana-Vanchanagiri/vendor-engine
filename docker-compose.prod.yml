@@ -1,0 +1,63 @@
+# Production-style stack for a single small VPS. The database is NOT published to the internet.
+# Run the engine on demand / from cron:
+#   docker compose -f docker-compose.prod.yml --profile tools run --rm -T engine vendor-engine crawl --stale-days 30
+x-engine-env: &engine-env
+  DATABASE_URL: postgresql+psycopg://vendor:${POSTGRES_PASSWORD}@db:5432/vendor_engine
+  # Identifying User-Agent with real contact details is required (sites can reach us if the bot misbehaves).
+  USER_AGENT: ${USER_AGENT:?set USER_AGENT in .env.prod, e.g. "VendorEngineBot/0.1 (+https://yoursite/bot; you@yourco.com)"}
+  CRAWL_DELAY_SECONDS: ${CRAWL_DELAY_SECONDS:-2}
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vendor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}
+      POSTGRES_DB: vendor_engine
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vendor -d vendor_engine"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  engine: &engine
+    profiles: ["tools"]
+    build:
+      context: .
+      args:
+        INSTALL_BROWSER: ${INSTALL_BROWSER:-0}
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      <<: *engine-env
+      # Only this one-off service gets the Places key (cron: `places run`); api/worker never see it.
+      GOOGLE_PLACES_API_KEY: ${GOOGLE_PLACES_API_KEY:-}
+      PLACES_DETAILS_DAILY_LIMIT: ${PLACES_DETAILS_DAILY_LIMIT:-30}
+      PLACES_DETAILS_MONTHLY_LIMIT: ${PLACES_DETAILS_MONTHLY_LIMIT:-900}
+    volumes: ["./exports:/app/exports"]
+  # REST API for the Rails app. Published on the host's loopback only: put a TLS reverse proxy in front of it,
+  # or reach it over a private network. It refuses to start without API_KEYS.
+  api:
+    <<: *engine
+    profiles: []
+    restart: unless-stopped
+    command: ["vendor-engine", "api", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      <<: *engine-env
+      API_KEYS: ${API_KEYS:?set API_KEYS in .env.prod (comma-separated random keys)}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  # Crawl job worker. Run exactly ONE (do not scale): per-domain rate limiting lives inside the process.
+  worker:
+    <<: *engine
+    profiles: []
+    restart: unless-stopped
+    environment: *engine-env
+    command: ["vendor-engine", "worker", "--poll-seconds", "15"]
+volumes:
+  pgdata:

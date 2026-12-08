@@ -1,0 +1,12 @@
+<!-- SYNTHETIC TEST FIXTURE: reproduces malformed JSON-LD seen on real sites (empty values); fictional business -->
+<html><head><title>Synthetic Broken Ld Traders</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LocalBusiness","name":"Synthetic Broken Ld Traders",
+ "telephone":"+91 98450 12367",
+ "geo": {"@type":"GeoCoordinates","latitude": ,"longitude":   },
+ "openingHours": ["Mo-Sa 09:00-19:00",],
+}
+</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Synthetic Broken Ld Traders","email":"hello@synthetic-broken.example"}</script>
+<script type="application/ld+json">{ this is not json at all </script>
+</head><body><h1>Synthetic Broken Ld Traders</h1><p>Synthetic filler text so this page is not mistaken for an empty JavaScript shell. It says nothing real and exists only to pad the visible text length well beyond two hundred characters for the shell detector in the pipeline.</p></body></html>

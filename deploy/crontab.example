@@ -1,0 +1,10 @@
+# Install with: crontab -e   (adjust /opt/vendor-engine). -T = no TTY under cron.
+# Daily Places discovery: a few ID-only searches + website lookups for NEW places only (hard-capped budgets).
+# New vendors get crawl jobs queued automatically; the always-on worker picks them up.
+27 1 * * *  cd /opt/vendor-engine && docker compose --env-file .env.prod -f docker-compose.prod.yml --profile tools run --rm -T engine vendor-engine places run >> /var/log/vendor-engine/places.log 2>&1
+# Nightly re-crawl of vendors never crawled or last crawled > 30 days ago (polite: 2s/domain, robots.txt honoured).
+17 2 * * *  cd /opt/vendor-engine && docker compose --env-file .env.prod -f docker-compose.prod.yml --profile tools run --rm -T engine vendor-engine crawl --stale-days 30 >> /var/log/vendor-engine/crawl.log 2>&1
+# Nightly database backup.
+47 3 * * *  /opt/vendor-engine/deploy/backup.sh >> /var/log/vendor-engine/backup.log 2>&1
+# Weekly freshness report (append to log; review the 'needs crawl' list).
+7 8 * * 1    cd /opt/vendor-engine && docker compose --env-file .env.prod -f docker-compose.prod.yml --profile tools run --rm -T engine vendor-engine freshness >> /var/log/vendor-engine/freshness.log 2>&1

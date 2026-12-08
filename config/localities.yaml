@@ -1,0 +1,93 @@
+# Known Hyderabad/Secunderabad localities. A locality is recorded ONLY when its name literally appears in an extracted
+# address (never guessed from the city). Matching is case-insensitive on word boundaries. Extend freely.
+localities:
+  - Abids
+  - Afzalgunj
+  - Alwal
+  - Ameerpet
+  - Attapur
+  - Bachupally
+  - Balanagar
+  - Banjara Hills
+  - Begum Bazar
+  - Begumpet
+  - Borabanda
+  - Bowenpally
+  - Chandanagar
+  - Charminar
+  - Chikkadpally
+  - Dilsukhnagar
+  - ECIL
+  - Erragadda
+  - Falaknuma
+  - Financial District
+  - Gachibowli
+  - Goshamahal
+  - Gudimalkapur
+  - Habsiguda
+  - Hafeezpet
+  - Himayatnagar
+  - Hitec City
+  - Hi-Tech City
+  - Jeedimetla
+  - Jubilee Hills
+  - Kachiguda
+  - Khairatabad
+  - Kokapet
+  - Kompally
+  - Kondapur
+  - Koti
+  - KPHB
+  - Kukatpally
+  - Kushaiguda
+  - Lakdikapul
+  - LB Nagar
+  - Lingampally
+  - Madhapur
+  - Malakpet
+  - Malkajgiri
+  - Mallepally
+  - Manikonda
+  - Mehdipatnam
+  - Miyapur
+  - Moosapet
+  - Musheerabad
+  - Nacharam
+  - Nampally
+  - Nanakramguda
+  - Narayanguda
+  - Narsingi
+  - Nizampet
+  - Pragathi Nagar
+  - Punjagutta
+  - Rajendranagar
+  - Ramanthapur
+  - Saidabad
+  - Sainikpuri
+  - Sanath Nagar
+  - Santosh Nagar
+  - Shaikpet
+  - Shamshabad
+  - Somajiguda
+  - SR Nagar
+  - Sultan Bazar
+  - Tarnaka
+  - Tolichowki
+  - Uppal
+  - Vanasthalipuram
+  - Yousufguda
+  # Old-city and Begum Bazar / Goshamahal trade area (where many interior material shops are)
+  - Aghapura
+  - Chaderghat
+  - Darus Salam
+  - Feelkhana
+  - Gyan Bagh
+  - Habeeb Nagar
+  - Jam Bagh
+  - Mangalhat
+  - Malakunta
+  - Osmangunj
+  - Pan Mandi
+  - Ramkote
+  - Razakpura
+  - Sitarampet

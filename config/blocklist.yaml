@@ -1,0 +1,24 @@
+# Domains never fetched. Checked at ingest, before any network request.
+# Subdomains are matched too. Add a reason for every entry.
+blocked_domains:
+  - {domain: indiamart.com, reason: "Marketplace; terms restrict scraping"}
+  - {domain: justdial.com, reason: "Directory; terms restrict scraping"}
+  - {domain: tradeindia.com, reason: "Directory; ToS review required (default: no)"}
+  - {domain: exportersindia.com, reason: "Directory; ToS review required (default: no)"}
+  - {domain: sulekha.com, reason: "Directory; ToS review required (default: no)"}
+  - {domain: google.com, reason: "Do not scrape Google Maps/Search pages"}
+  - {domain: share.google, reason: "Google share links resolve to Google Search/Maps/AI pages, not vendor websites"}
+  - {domain: g.page, reason: "Google Business Profile short links; do not scrape Google Maps/Business pages"}
+  - {domain: g.co, reason: "Google short links"}
+  - {domain: google.co.in, reason: "Do not scrape Google Maps/Search pages"}
+  - {domain: goo.gl, reason: "Google Maps short links"}
+  - {domain: balajigypsum.com, reason: "IndiaMART-hosted storefront (Pune, gypsum); user decision 2026-12-06 to skip pending ToS review"}
+  - {domain: facebook.com, reason: "Social network page, not a business website; terms restrict scraping"}
+  - {domain: fb.com, reason: "Social network short link"}
+  - {domain: instagram.com, reason: "Social network page; terms restrict scraping"}
+  - {domain: linkedin.com, reason: "Social network page; terms restrict scraping"}
+  - {domain: twitter.com, reason: "Social network page; terms restrict scraping"}
+  - {domain: x.com, reason: "Social network page; terms restrict scraping"}
+  - {domain: youtube.com, reason: "Video platform page, not a business website"}
+  - {domain: wa.me, reason: "WhatsApp link, not a website"}
+  - {domain: business.site, reason: "Google Business Profile site (Google-hosted)"}

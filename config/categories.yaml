@@ -1,0 +1,33 @@
+# Category tree + deterministic keywords. Add new categories here; no code changes needed.
+# Each entry: slug, name, parent (slug or null), keywords (lowercase, matched on word boundaries).
+categories:
+  - {slug: sheet-materials, name: Sheet Materials, parent: null, keywords: []}
+  - {slug: plywood, name: Plywood Suppliers, parent: sheet-materials, keywords: [plywood, "marine ply", "commercial ply", "block board", blockboard, "waterproof ply"]}
+  - {slug: mdf-hdhmr, name: MDF and HDHMR Suppliers, parent: sheet-materials, keywords: [mdf, hdhmr, "particle board", "pre-laminated board"]}
+  - {slug: laminate, name: Laminate Suppliers, parent: sheet-materials, keywords: [laminate, laminates, "decorative laminate", "high pressure laminate", hpl]}
+  - {slug: veneer, name: Veneer Suppliers, parent: sheet-materials, keywords: [veneer, veneers, "wood veneer"]}
+  - {slug: acrylic-sheet, name: Acrylic Sheet Suppliers, parent: sheet-materials, keywords: ["acrylic sheet", "acrylic sheets", "high gloss acrylic"]}
+  - {slug: glass, name: Glass Suppliers, parent: null, keywords: [glass, "toughened glass", "laminated glass", "back painted glass", mirror]}
+  - {slug: hardware, name: Hardware Suppliers, parent: null, keywords: []}
+  - {slug: interior-hardware, name: Interior Hardware Suppliers, parent: hardware, keywords: ["door handle", hinges, "door lock", "drawer channel", "wardrobe accessories"]}
+  - {slug: kitchen-hardware, name: Kitchen Hardware Suppliers, parent: hardware, keywords: ["kitchen basket", "modular kitchen accessories", "soft close", "tandem box", "kitchen hardware"]}
+  - {slug: contractors, name: Contractors and Trades, parent: null, keywords: []}
+  - {slug: pop, name: POP Contractors, parent: contractors, keywords: ["plaster of paris", "pop ceiling", "pop work", "pop false ceiling"]}
+  - {slug: gypsum-false-ceiling, name: Gypsum and False Ceiling Contractors, parent: contractors, keywords: [gypsum, "false ceiling", "gypsum board", "drywall"]}
+  - {slug: carpenters, name: Carpenters, parent: contractors, keywords: [carpenter, carpentry, woodwork, "wood work"]}
+  - {slug: electricians, name: Electricians, parent: contractors, keywords: [electrician, "electrical work", wiring, "electrical contractor"]}
+  - {slug: painters, name: Painters, parent: contractors, keywords: ["painting contractor", "painting services", "wall painting", "interior painting"]}
+  - {slug: stone, name: Marble and Granite Suppliers, parent: null, keywords: [marble, granite, "natural stone", quartz]}
+  - {slug: wallpaper, name: Wallpaper Suppliers, parent: null, keywords: [wallpaper, wallpapers, "wall paper"]}
+  - {slug: furnishing, name: Interior Furnishing Suppliers, parent: null, keywords: [curtains, blinds, upholstery, "soft furnishing", carpets, "interior furnishing"]}
+  # ---- added: wider interior-design coverage ----
+  - {slug: flooring, name: Tiles and Flooring Suppliers, parent: null, keywords: [tiles, "floor tiles", "wall tiles", "vitrified tiles", "ceramic tiles", "wooden flooring", "vinyl flooring", "spc flooring", "flooring"]}
+  - {slug: sanitaryware, name: Sanitaryware and Bathroom Fittings, parent: null, keywords: [sanitaryware, "bathroom fittings", "bath fittings", faucets, "wash basin", "cp fittings", "sanitary ware"]}
+  - {slug: lighting, name: Lighting Suppliers, parent: null, keywords: [lighting, "led lights", chandelier, chandeliers, "decorative lights", "light fittings"]}
+  - {slug: doors-windows, name: Doors and Windows, parent: null, keywords: [upvc, "aluminium windows", "wooden doors", "flush door", "flush doors", "sliding windows", "door manufacturer"]}
+  - {slug: wall-panels, name: Wall Panels and Cladding, parent: null, keywords: ["wall panels", "wpc panels", "pvc panels", louvers, "fluted panels", "wall cladding"]}
+  - {slug: paints, name: Paint and Wall Finish Dealers, parent: null, keywords: ["paint shop", "paint dealer", "paint dealers", "wall putty", "texture paint", "wood polish"]}
+  - {slug: furniture, name: Furniture Shops, parent: null, keywords: [furniture, sofa, "sofa sets", "dining table", "office furniture", "bedroom furniture"]}
+  - {slug: interior-services, name: Interior Design Services, parent: null, keywords: []}
+  - {slug: interior-designers, name: Interior Designers, parent: interior-services, keywords: ["interior designer", "interior designers", "interior design", "interior decorators", "turnkey interiors"]}
+  - {slug: modular-kitchen, name: Modular Kitchen and Wardrobe Makers, parent: interior-services, keywords: ["modular kitchen", "modular kitchens", "modular wardrobe", "kitchen cabinets", "kitchen cabinet"]}

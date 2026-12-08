@@ -1,0 +1,4 @@
+# SYNTHETIC TEST FIXTURE
+User-agent: *
+Disallow: /private/
+Crawl-delay: 5

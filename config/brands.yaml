@@ -1,0 +1,19 @@
+# Dictionary of well-known material/hardware brands used to recognise brand names on vendor sites.
+# This is a lookup list only. A match is NOT proof the vendor supplies the brand; claim_type records the evidence.
+# Add brands freely. aliases are matched case-insensitively on word boundaries.
+brands:
+  - {name: Greenply, aliases: [greenply]}
+  - {name: Century Ply, aliases: [centuryply, "century ply", "century plywood"]}
+  - {name: Kitply, aliases: [kitply]}
+  - {name: Merino, aliases: [merino]}
+  - {name: Greenlam, aliases: [greenlam]}
+  - {name: Archidply, aliases: [archidply]}
+  - {name: Duroply, aliases: [duroply]}
+  - {name: Stylam, aliases: [stylam]}
+  - {name: Virgo, aliases: [virgo]}
+  - {name: Formica, aliases: [formica]}
+  - {name: Wilsonart, aliases: [wilsonart]}
+  - {name: Hettich, aliases: [hettich]}
+  - {name: Hafele, aliases: [hafele, "häfele"]}
+  - {name: Blum, aliases: [blum]}
+  - {name: Ebco, aliases: [ebco]}

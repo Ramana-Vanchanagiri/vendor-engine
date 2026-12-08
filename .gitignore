@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.egg-info/
+exports/
+.env.prod
+.pytest_cache/
+*.csv
+*.xlsx
+!tests/fixtures/**/*.csv
+pgdata/
+.DS_Store
+site/
