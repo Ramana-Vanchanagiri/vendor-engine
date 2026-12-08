@@ -163,3 +163,24 @@ def test_database_url_from_hosted_providers_is_normalised():
     assert Settings(database_url="postgresql://u:p@h/db?sslmode=require").database_url.startswith("postgresql+psycopg://u:p@h/db")
     assert Settings(database_url="postgres://u:p@h/db").database_url.startswith("postgresql+psycopg://")
     assert Settings(database_url="postgresql+psycopg://u:p@h/db").database_url == "postgresql+psycopg://u:p@h/db"
+
+
+def test_bot_page_is_built_from_the_contact_in_the_user_agent(session, tmp_path, monkeypatch):
+    from vendor_engine.public.static_site import build_static_site
+    from vendor_engine.settings import settings
+    crawled_vendor(session)
+    monkeypatch.setattr(settings, "user_agent", "ExampleBot/0.1 (+https://example.test/bot; owner@example.test)")
+    build_static_site(session, tmp_path / "with")
+    page = (tmp_path / "with" / "bot.html").read_text()
+    assert "owner@example.test" in page and "User-agent: ExampleBot" in page and "robots" in page
+    assert "Allow: /bot" in (tmp_path / "with" / "robots.txt").read_text()
+    monkeypatch.setattr(settings, "user_agent", "ExampleBot/0.1")           # no contact configured -> no bot page
+    build_static_site(session, tmp_path / "without")
+    assert not (tmp_path / "without" / "bot.html").exists()
+
+
+def test_fetcher_sends_the_contact_in_a_from_header():
+    from vendor_engine.crawler.fetcher import Fetcher
+    f = Fetcher("ExampleBot/0.1 (+https://example.test/bot; owner@example.test)")
+    assert f.client.headers["From"] == "owner@example.test"
+    assert "From" not in Fetcher("ExampleBot/0.1").client.headers

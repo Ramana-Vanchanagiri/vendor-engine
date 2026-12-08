@@ -5,6 +5,7 @@ so nothing can be abused to spend budget. Only the same fields as the live demo 
 area, categories). The page is marked noindex so search engines don't list it.
 """
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -42,6 +43,30 @@ window.downloadCsv=async q=>{await load();const p=new URLSearchParams(q);
 """
 
 
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_TOKEN = re.compile(r"^([A-Za-z0-9_-]+)")
+
+BOT_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>__TOKEN__ crawler information</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 16px;color:#17202e}h1{font-size:24px}code{background:#eef2fb;padding:1px 6px;border-radius:4px}</style></head><body>
+<h1>About the <code>__TOKEN__</code> crawler</h1>
+<p>This is a small crawler that builds a directory of interior-trade businesses in Hyderabad (plywood, laminate, hardware, glass and similar suppliers).
+It is operated by an individual, not a company.</p>
+<h2>What it collects</h2>
+<p>Only what a business publishes on its own public website for customers: the business name, phone numbers, the business address and the kinds of products it sells.
+It does not log in anywhere, fill in forms, bypass blocks or CAPTCHAs, or collect anything private.</p>
+<h2>How it behaves</h2>
+<ul><li>It reads <code>robots.txt</code> first and obeys it.</li><li>At most one request every two seconds per site, and a small number of pages per site.</li>
+<li>It stops visiting a site that returns 403 or 429.</li><li>It identifies itself with this user agent and a contact address.</li></ul>
+<h2>Block it or ask for removal</h2>
+<p>To block it, add this to your <code>robots.txt</code>:</p>
+<pre><code>User-agent: __TOKEN__
+Disallow: /</code></pre>
+<p>To have your business removed from the directory, or to correct a detail, email <a href="mailto:__EMAIL__">__EMAIL__</a> with your website address. It will be removed on request.</p>
+</body></html>
+"""
+
+
 def build_static_site(session: Session, out: Path) -> dict:
     import html
 
@@ -54,6 +79,11 @@ def build_static_site(session: Session, out: Path) -> dict:
             .replace("<script>\nconst $=", SHIM + "<script>\nconst $=", 1)
             .replace("<head>", '<head><meta name="robots" content="noindex,nofollow">', 1))
     (out / "index.html").write_text(page)
-    (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
+    email = _EMAIL.search(settings.user_agent)
+    token = _TOKEN.match(settings.user_agent)
+    if email and token:   # the page the crawler's User-Agent points to; omitted when no contact is configured
+        (out / "bot.html").write_text(BOT_PAGE.replace("__EMAIL__", html.escape(email.group(0)))
+                                      .replace("__TOKEN__", html.escape(token.group(1))))
+    (out / "robots.txt").write_text("User-agent: *\nAllow: /bot\nAllow: /bot.html\nDisallow: /\n")
     (out / "_headers").write_text("/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n")
     return {"vendors": len(vendors), "path": str(out)}

@@ -1,4 +1,5 @@
 import logging
+import re
 import time
 from dataclasses import dataclass
 from typing import Callable
@@ -32,8 +33,12 @@ class Fetcher:
     def __init__(self, user_agent: str, delay: float = 2.0, timeout: float = 15.0, max_attempts: int = 3,
                  transport: httpx.BaseTransport | None = None,
                  clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep):
+        headers = {"User-Agent": user_agent, "Accept": "text/html,application/xhtml+xml"}
+        contact = re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", user_agent)
+        if contact:   # the same contact, in the structured header operators' tools can read
+            headers["From"] = contact.group(0)
         self.client = httpx.Client(
-            headers={"User-Agent": user_agent, "Accept": "text/html,application/xhtml+xml"},
+            headers=headers,
             timeout=timeout, follow_redirects=True, max_redirects=5, transport=transport,
         )
         self.max_attempts = max_attempts
