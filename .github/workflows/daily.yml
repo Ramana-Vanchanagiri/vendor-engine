@@ -1,5 +1,5 @@
 # Daily refresh: find new vendors (Google Places, small budgeted batch) -> crawl them politely -> rebuild the static
-# demo site -> publish it to Netlify.
+# demo site -> publish it (branch `published-site`, which Netlify can deploy from; or direct upload with a token).
 #
 # It does NOTHING until you turn it on: set the repository variable ENABLE_DAILY=true (Settings > Secrets and
 # variables > Actions > Variables) and add the secrets listed in docs/hosting.md. Run it by hand first from the
@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write      # only used to update the `published-site` branch (the built site). `main` is never touched.
 
 jobs:
   refresh:
@@ -54,7 +54,19 @@ jobs:
           vendor-engine crawl --stale-days 30
       - name: Build the static demo site
         run: vendor-engine demo-export --out site
-      - name: Publish to Netlify
+      - name: Publish the built site to the `published-site` branch (Netlify watches this branch)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd site
+          git init -q -b published-site
+          git config user.name "daily-refresh bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site snapshot $(date -u +%Y-%m-%d)"
+          # One replaceable commit: the branch holds only the latest snapshot, so history never accumulates data.
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:published-site
+      - name: (Optional) also upload straight to Netlify with a token
         if: ${{ env.NETLIFY_AUTH_TOKEN != '' && env.NETLIFY_SITE_ID != '' }}
         run: npx --yes netlify-cli@latest deploy --prod --dir=site --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN"
       - name: Show what the database holds

@@ -10,6 +10,15 @@ download run in the visitor's browser. Nothing public talks to Google or to the 
    `data.json` (the same public data shown on the page).
 Re-run steps 1 and 2 to update it.
 
+## A2. Let Netlify deploy from your private GitHub repo (no Netlify token needed)
+The daily job pushes only the built site to a branch called `published-site` (one replaceable commit; `main` stays code-only).
+1. Run the `daily-refresh` workflow once, so the `published-site` branch exists.
+2. Netlify > Add new project > Import from Git > GitHub > "Configure the Netlify app on GitHub" > grant access to
+   **only** the `vendor-engine` repo (this gives Netlify read access to it).
+3. Pick `vendor-engine`, set **Branch to deploy = `published-site`**, leave **Build command empty**, **Publish directory = `/`** (root).
+4. Each daily run updates the branch and Netlify redeploys automatically. `NETLIFY_AUTH_TOKEN` / `NETLIFY_SITE_ID` are then optional.
+Do not point Netlify at `main`: it would publish the repo's own files, not the demo.
+
 ## B. Daily automatic refresh (needs a hosted database, because GitHub's runners start empty every day)
 1. **Neon**: create a free project, copy the connection string (`postgresql://...`; the engine converts the prefix).
 2. **Copy your local data to Neon once** (Docker must be running; never paste the URL into chat):
